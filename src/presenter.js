@@ -1,6 +1,6 @@
 import { login, saveToken, getToken, clearToken, addStory, getStories, getStoryById } from './model.js';
 import { saveStory, getAllStories, deleteStory } from './idb.js';
-import { 
+import {
   showLoginForm, showStoryList, showAddStoryForm, showSavedStories, showStoryDetail,
   bindLoginForm, bindStoryListEvents, bindAddStoryForm, bindSavedListEvents
 } from './view.js';
@@ -140,6 +140,8 @@ export async function renderSavedStories(container) {
   container.innerHTML = showSavedStories(saved);
   bindSavedListEvents(container, {
     onHome: () => window.location.hash = '#/',
+    onAdd: () => window.location.hash = '#/add',
+    onSaved: () => window.location.hash = '#/saved',
     onLogout: () => {
       clearToken();
       renderLogin(container);
@@ -152,6 +154,7 @@ export async function renderSavedStories(container) {
   // Store previous route
   previousRoute = '#/saved';
 }
+
 
 export function renderLoginOrHome(container) {
   if (getToken()) {

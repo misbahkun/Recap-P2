@@ -156,9 +156,15 @@ export function showNotFound() {
 
 export function showSavedStories(stories) {
   return `
-    <nav>
-      <button id="home-btn">Home</button>
-      <button id="logout-btn">Logout</button>
+    <nav class="navbar">
+      <div class="nav-left">
+        <button id="home-btn">Home</button>
+        <button id="add-btn">Tambah Cerita</button>
+        <button id="saved-btn" ${window.location.hash === '#/saved' ? 'disabled' : ''}>Saved Stories</button>
+      </div>
+      <div class="nav-right">
+        <button id="logout-btn">Logout</button>
+      </div>
     </nav>
     <h2>Saved Stories</h2>
     <div id="saved-list" style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">
@@ -215,6 +221,12 @@ export function bindSavedListEvents(container, handlers) {
   const homeBtn = container.querySelector('#home-btn');
   if (homeBtn) homeBtn.onclick = handlers.onHome;
 
+  const addBtn = container.querySelector('#add-btn');
+  if (addBtn) addBtn.onclick = handlers.onAdd;
+
+  const savedBtn = container.querySelector('#saved-btn');
+  if (savedBtn) savedBtn.onclick = handlers.onSaved;
+
   const logoutBtn = container.querySelector('#logout-btn');
   if (logoutBtn) logoutBtn.onclick = handlers.onLogout;
 
@@ -222,6 +234,7 @@ export function bindSavedListEvents(container, handlers) {
     btn.onclick = () => handlers.onDelete(btn.dataset.id);
   });
 }
+
 
 export function bindAddStoryForm(container, onSubmit) {
   const form = container.querySelector('#add-story-form');
