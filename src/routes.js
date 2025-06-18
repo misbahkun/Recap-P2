@@ -1,4 +1,4 @@
-import { loadStories, renderLogin, renderAddStory, renderSavedStories } from './presenter.js';
+import { loadStories, renderLogin, renderAddStory, renderSavedStories, renderStoryDetail } from './presenter.js';
 import { showNotFound } from './view.js';
 import { getToken } from './model.js';
 
@@ -21,8 +21,11 @@ export function router(container) {
     renderSavedStories(container);
   } else if (hash === '#/add') {
     renderAddStory(container);
+  } else if (hash.startsWith('#/story/')) {
+    const id = hash.split('/')[2];
+    console.log(id);
+    renderStoryDetail(container, id);
   } else {
     loadStories(container); // beranda
   }
 }
-

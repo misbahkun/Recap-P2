@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline - Recap</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background-color: #f4f4f9;
+        color: #333;
+      }
+      .offline-page {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 2rem;
+        text-align: center;
+      }
+      h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      p {
+        font-size: 1rem;
+        margin-bottom: 2rem;
+        max-width: 400px;
+      }
+      button {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.1s;
+        color: white;
+      }
+      button:hover {
+        transform: scale(1.05);
+      }
+      button:focus {
+        outline: 2px solid;
+        outline-offset: 2px;
+      }
+      .retry-btn {
+        background-color: #007bff;
+      }
+      .retry-btn:hover {
+        background-color: #0056b3;
+      }
+      .retry-btn:focus {
+        outline-color: #0056b3;
+      }
+      .saved-btn {
+        background-color: #6c757d;
+      }
+      .saved-btn:hover {
+        background-color: #5a6268;
+      }
+      .saved-btn:focus {
+        outline-color: #5a6268;
+      }
+      .separator {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="offline-page">
+      <h2><span style="font-size: 1.5rem">📴</span> Koneksi Internet Hilang</h2>
+      <p>Silakan periksa koneksi internet Anda untuk melanjutkan menjelajahi cerita.</p>
+      <button
+        class="retry-btn"
+        onclick="window.location.hash='#/'"
+        aria-label="Coba lagi untuk memuat ulang halaman utama">
+        Coba Lagi
+      </button>
+      <p class="separator">Atau</p>
+      <button
+        class="saved-btn"
+        onclick="window.location.hash='#/saved'"
+        aria-label="Lihat cerita favorit yang tersedia offline">
+        Saved Stories (Akses Offline)
+      </button>
+    </section>
+  </body>
+</html>

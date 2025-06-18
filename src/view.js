@@ -1,7 +1,6 @@
 export function showLoginForm() {
   return `
     <div class="login-container">
-      
       <section class="login-form-section">
         <h2>Masuk ke Recap</h2>
         <form id="login-form" autocomplete="on">
@@ -39,7 +38,9 @@ export function showStoryList(stories, savedIds = []) {
     <div id="stories-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 24px 0;">
       ${stories.map(story => `
         <div class="story-card" style="width: 300px; border: 1px solid #ccc; border-radius: 8px; padding: 12px; background: #fff;">
-          <img src="${story.photoUrl}" alt="Poster film oleh ${story.name}" style="width:100%; border-radius: 6px;">
+          <a href="#/story/${story.id}">
+            <img src="${story.photoUrl || '/icons/icon-192.png'}" alt="Poster cerita oleh ${story.name}" style="width:100%; border-radius: 6px;">
+          </a>
           <h3>${story.name}</h3>
           <p>${story.description}</p>
           <p><b>Tanggal:</b> ${new Date(story.createdAt).toLocaleString()}</p>
@@ -49,6 +50,62 @@ export function showStoryList(stories, savedIds = []) {
       `).join('')}
     </div>
     <div id="map" style="height: 300px; margin-top: 32px; border-radius: 12px; overflow: hidden;"></div>
+  `;
+}
+
+export function showStoryDetail(story) {
+  return `
+    <section class="story-detail" style="
+      padding: 2rem;
+      max-width: 600px;
+      margin: 0 auto;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #333;
+    ">
+      <h2 tabindex="0" style="font-size: 1.8rem; margin-bottom: 1rem;">
+        ${story.name || 'No Name'}
+      </h2>
+      <img
+        src="${story.photoUrl || '/icons/icon-192.png'}"
+        alt="Foto oleh ${story.name || 'Unknown'}"
+        style="width: 100%; max-width: 500px; border-radius: 0.5rem; margin-bottom: 1rem;"
+      />
+      <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1rem;">
+        ${story.description || 'No description'}
+      </p>
+      <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.5rem;">
+        <small>Lat: ${story.lat ?? '-'}</small>, <small>Lon: ${story.lon ?? '-'}</small>
+      </p>
+      <p style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">
+        <small>Dibuat pada: ${story.createdAt ? new Date(story.createdAt).toLocaleString() : 'Unknown'}</small>
+      </p>
+      <div id="map" style="height: 300px; margin-bottom: 2rem; border-radius: 0.5rem;"></div>
+      <button
+        onclick="window.location.hash=window.getPreviousRoute() || '#/'"
+        style="
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.75rem 1.5rem;
+          font-size: 1rem;
+          background-color: #6c757d;
+          color: white;
+          border: none;
+          border-radius: 0.5rem;
+          cursor: pointer;
+          transition: background-color 0.3s, transform 0.1s;
+          width: 100%;
+          justify-content: center;
+        "
+        onmouseover="this.style.backgroundColor='#5a6268'; this.style.transform='scale(1.05)'"
+        onmouseout="this.style.backgroundColor='#6c757d'; this.style.transform='scale(1)'"
+        onfocus="this.style.outline='2px solid #5a6268'; this.style.outlineOffset='2px'"
+        onblur="this.style.outline='none'"
+        aria-label="Kembali ke halaman sebelumnya"
+      >
+        Kembali
+      </button>
+    </section>
   `;
 }
 
@@ -107,7 +164,9 @@ export function showSavedStories(stories) {
     <div id="saved-list" style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;">
       ${stories.length === 0 ? '<p>Tidak ada story yang disimpan.</p>' : stories.map(story => `
         <div class="story-card" style="width: 300px; border: 1px solid #ccc; border-radius: 8px; padding: 12px; background: #fff;">
-          <img src="${story.photoUrl}" alt="Poster film oleh ${story.name}" style="width:100%; border-radius: 6px;">
+          <a href="#/story/${story.id}">
+            <img src="${story.photoUrl || '/icons/icon-192.png'}" alt="Poster cerita oleh ${story.name}" style="width:100%; border-radius: 6px;">
+          </a>
           <h3>${story.name}</h3>
           <p>${story.description}</p>
           <p><b>Tanggal:</b> ${new Date(story.createdAt).toLocaleString()}</p>
@@ -145,7 +204,7 @@ export function bindStoryListEvents(container, handlers, stories) {
     setTimeout(() => {
       const map = L.map('map').setView([-6.2, 106.8], 5);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
+        attribution: '© OpenStreetMap contributors'
       }).addTo(map);
       handlers.onMapReady(map, stories);
     }, 100);
@@ -178,9 +237,9 @@ export function bindAddStoryForm(container, onSubmit) {
     const mapContainer = container.querySelector('#map-add');
     const map = L.map(mapContainer).setView([-2.5489, 118.0149], 5);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: '© OpenStreetMap contributors'
     }).addTo(map);
-    map.on('click', function(e) {
+    map.on('click', function (e) {
       form.querySelector('#lat').value = e.latlng.lat;
       form.querySelector('#lon').value = e.latlng.lng;
     });
@@ -214,7 +273,7 @@ export function bindAddStoryForm(container, onSubmit) {
     formData.append('lat', form.querySelector('#lat').value);
     formData.append('lon', form.querySelector('#lon').value);
     formData.append('photo', form.querySelector('#photo').files[0]);
-    await onSubmit(formData, msg => message.textContent = msg, () => {});
+    await onSubmit(formData, msg => message.textContent = msg, () => { });
   });
 
   cancelBtn.addEventListener('click', () => {

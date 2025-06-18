@@ -25,7 +25,6 @@ export function clearToken() {
   localStorage.removeItem('token');
 }
 
-// Register user baru
 export async function register(name, email, password) {
   const response = await fetch(`${API_URL}/register`, {
     method: 'POST',
@@ -55,7 +54,34 @@ export async function getStories(token) {
     const response = await fetch(`${API_URL}/stories`, {
       headers: { Authorization: `Bearer ${token}` }
     });
-    return await response.json();
+    const data = await response.json();
+    // Validate photoUrl
+    if (data.listStory) {
+      data.listStory.forEach(story => {
+        if (story.photoUrl && story.photoUrl.includes('.blob')) {
+          console.error(`Invalid photoUrl detected: ${story.photoUrl}`);
+          story.photoUrl = '/icons/icon-192.png';
+        }
+      });
+    }
+    return data;
+  } catch (err) {
+    return { error: true, message: 'Gagal mengambil cerita.' };
+  }
+}
+
+export async function getStoryById(token, id) {
+  try {
+    const response = await fetch(`${API_URL}/stories/${id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await response.json();
+    // Validate photoUrl
+    if (data.story && data.story.photoUrl && data.story.photoUrl.includes('.blob')) {
+      console.error(`Invalid photoUrl detected: ${data.story.photoUrl}`);
+      data.story.photoUrl = '/icons/icon-192.png';
+    }
+    return data;
   } catch (err) {
     return { error: true, message: 'Gagal mengambil cerita.' };
   }
