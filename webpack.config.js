@@ -41,10 +41,6 @@ module.exports = {
     new WorkboxPlugin.InjectManifest({
       swSrc: './service-worker.js',
       swDest: 'service-worker.js',
-      exclude: [
-        /\/icons\/.*$/, // Exclude icons from auto-precaching if needed
-        /\/screenshots\/.*$/, // Exclude screenshots if not needed
-      ],
     }),
   ],
   mode: 'development',

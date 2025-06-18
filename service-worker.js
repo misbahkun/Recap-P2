@@ -8,12 +8,12 @@ precacheAndRoute(self.__WB_MANIFEST || [], {
   ignoreURLParametersMatching: [/.*/],
 });
 
-// Cache story images (exclude .blob)
+precacheAndRoute([{ url: '/', revision: `${Date.now()}` }]);
+
 registerRoute(
   ({ url }) =>
     url.origin === 'https://story-api.dicoding.dev' &&
-    url.pathname.startsWith('/images/stories/') &&
-    !url.pathname.includes('.blob'),
+    url.pathname.startsWith('/images/stories/'),
   new CacheFirst({
     cacheName: 'images',
     plugins: [
@@ -250,10 +250,6 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.url.startsWith('https://story-api.dicoding.dev/images/stories/')) {
-    if (request.url.includes('.blob')) {
-      console.warn(`Workbox: Skipping fetch for invalid .blob URL: ${request.url}`);
-      return;
-    }
     console.log(`Workbox: Fetching image ${request.url}`);
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
