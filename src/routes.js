@@ -6,10 +6,16 @@ export function router(container) {
   const hash = window.location.hash;
   const token = getToken();
 
+  if (!navigator.onLine && window.location.hash === '#/') {
+    console.log('Anda sedang offline!');
+    window.location.href = '/offline.html'
+  }
+
   if ((!hash || hash === '#/login') && token) {
     window.location.hash = '#/';
     return;
   }
+
   if (!token && hash !== '#/login') {
     window.location.hash = '#/login';
     return;
@@ -23,9 +29,15 @@ export function router(container) {
     renderAddStory(container);
   } else if (hash.startsWith('#/story/')) {
     const id = hash.split('/')[2];
-    console.log(id);
-    renderStoryDetail(container, id);
+    if (id) {
+      console.log('Story ID:', id);
+      renderStoryDetail(container, id);
+    } else {
+      showNotFound(); // Handle invalid story route (e.g., #/story/)
+    }
+  } else if (hash === '#/') {
+    loadStories(container);
   } else {
-    loadStories(container); // beranda
+    showNotFound();
   }
 }

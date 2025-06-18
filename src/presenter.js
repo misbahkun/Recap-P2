@@ -29,6 +29,12 @@ export function renderLogin(container) {
 
 export async function loadStories(container) {
   container.innerHTML = '<p>Loading stories...</p>';
+
+  if (!navigator.onLine) {
+    window.location.href = '/offline.html'
+    return
+  }
+
   try {
     const token = getToken();
     if (!token) {
