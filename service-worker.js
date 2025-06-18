@@ -3,7 +3,7 @@ import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 
-// Precache assets (injected by Webpack via workbox-webpack-plugin)
+// Precache assets (injected by workbox-webpack-plugin)
 precacheAndRoute(self.__WB_MANIFEST || [], {
   ignoreURLParametersMatching: [/.*/],
 });
