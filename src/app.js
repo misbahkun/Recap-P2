@@ -26,7 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
 if ('serviceWorker' in navigator && 'PushManager' in window) {
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('/service-worker.js');
+      const reg = await navigator.serviceWorker.register('/service-worker.js', { scope: '/' });
+
       console.log('✅ Service Worker terdaftar:', reg);
 
       // Tunggu sampai service worker aktif

@@ -1,13 +1,15 @@
-import { login, saveToken, getToken, clearToken, addStory } from './model.js';
+import { login, saveToken, getToken, clearToken, addStory, getStories, getStoryById } from './model.js';
 import { saveStory, getAllStories, deleteStory } from './idb.js';
 import { 
-  showLoginForm, showStoryList, showAddStoryForm, showSavedStories,
+  showLoginForm, showStoryList, showAddStoryForm, showSavedStories, showStoryDetail,
   bindLoginForm, bindStoryListEvents, bindAddStoryForm, bindSavedListEvents
 } from './view.js';
-import { getStories } from './model.js';
+
+// Track previous route
+let previousRoute = '#/';
+let lastStoryRoute = null;
 
 export function initApp(container) {
-  // Hanya tampilkan login
   renderLogin(container);
 }
 
@@ -25,7 +27,6 @@ export function renderLogin(container) {
   });
 }
 
-// Fungsi untuk menampilkan daftar cerita
 export async function loadStories(container) {
   container.innerHTML = '<p>Loading stories...</p>';
   try {
@@ -34,17 +35,15 @@ export async function loadStories(container) {
       window.location.hash = '#/login';
       return;
     }
-    // Ganti baris ini:
-    // const stories = await fetchStories(token);
-    // Menjadi:
     const response = await getStories(token);
     if (response.error) {
       container.innerHTML = `<p>Error loading stories: ${response.message}</p>`;
       return;
     }
     const stories = response.listStory || [];
-    container.innerHTML = showStoryList(stories);
-    // Pastikan handlers sudah didefinisikan sebelum dipakai
+    const savedStories = await getAllStories();
+    const savedIds = savedStories.map(s => s.id);
+    container.innerHTML = showStoryList(stories, savedIds);
     bindStoryListEvents(container, {
       onAdd: () => window.location.hash = '#/add',
       onLogout: () => {
@@ -69,8 +68,40 @@ export async function loadStories(container) {
         });
       }
     }, stories);
+    // Store previous route
+    previousRoute = window.location.hash || '#/';
   } catch (err) {
     container.innerHTML = `<p>Error loading stories: ${err.message}</p>`;
+  }
+}
+
+export async function renderStoryDetail(container, id) {
+  container.innerHTML = '<p>Loading story...</p>';
+  try {
+    const token = getToken();
+    if (!token) {
+      window.location.hash = '#/login';
+      return;
+    }
+    const response = await getStoryById(token, id);
+    if (response.error) {
+      container.innerHTML = `<p>Error loading story: ${response.message}</p>`;
+      return;
+    }
+    const story = response.story;
+    container.innerHTML = showStoryDetail(story);
+    // Initialize map
+    if (story.lat && story.lon) {
+      const map = L.map('map').setView([story.lat, story.lon], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+      L.marker([story.lat, story.lon]).addTo(map);
+    }
+    // Store previous route
+    lastStoryRoute = previousRoute;
+  } catch (err) {
+    container.innerHTML = `<p>Error loading story: ${err.message}</p>`;
   }
 }
 
@@ -82,7 +113,6 @@ export async function renderAddStory(container) {
     setMessage(result.message);
     stopCamera();
     if (!result.error) {
-      // Tambahkan setelah story berhasil dibuat
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.ready.then(reg => {
           if (Notification.permission === 'granted') {
@@ -105,7 +135,6 @@ export async function renderAddStory(container) {
   });
 }
 
-// Halaman Saved Stories
 export async function renderSavedStories(container) {
   const saved = await getAllStories();
   container.innerHTML = showSavedStories(saved);
@@ -120,6 +149,8 @@ export async function renderSavedStories(container) {
       renderSavedStories(container);
     }
   });
+  // Store previous route
+  previousRoute = '#/saved';
 }
 
 export function renderLoginOrHome(container) {
@@ -132,6 +163,8 @@ export function renderLoginOrHome(container) {
 
 export async function loadSavedStoriesOffline() {
   const saved = await getAllStories();
-  // Tampilkan data yang disimpan secara offline
   document.getElementById('offline-content').innerHTML = showSavedStories(saved);
 }
+
+// Expose previous route for view.js
+window.getPreviousRoute = () => lastStoryRoute || previousRoute;

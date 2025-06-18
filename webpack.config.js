@@ -34,20 +34,18 @@ module.exports = {
         { from: 'service-worker.js', to: '' },
         { from: 'manifest.json', to: '' },
         { from: 'favicon.ico', to: '' },
-        { from: 'src/icons', to: 'icons' }, 
+        { from: 'src/icons', to: 'icons' },
         { from: 'src/screenshots', to: 'screenshots' },
-        { from: 'public', to: 'assets' }, 
-        { from: 'offline.html', to: '' }, 
+        { from: 'public', to: 'assets' },
+        { from: 'offline.html', to: '' },
       ],
     }),
     new WorkboxPlugin.InjectManifest({
       swSrc: './service-worker.js',
       swDest: 'service-worker.js',
-      additionalManifestEntries: [
-        { url: '/manifest.json', revision: `${Date.now()}` },
-        { url: '/offline.html', revision: `${Date.now()}` },
-        { url: '/icons/icon-192.png', revision: `${Date.now()}` },
-        { url: '/icons/icon-512.png', revision: `${Date.now()}` },
+      exclude: [
+        /\/icons\/.*$/, // Exclude icons from auto-precaching if needed
+        /\/screenshots\/.*$/, // Exclude screenshots if not needed
       ],
     }),
   ],
@@ -55,7 +53,7 @@ module.exports = {
   devtool: 'source-map',
   devServer: {
     static: path.resolve(__dirname, 'dist'),
-    port: 8080,
+    port: 8081, // Match your port
     open: true,
     hot: false,
     liveReload: false,
