@@ -34,8 +34,6 @@ module.exports = {
         { from: 'service-worker.js', to: '' },
         { from: 'manifest.json', to: '' },
         { from: 'favicon.ico', to: '' },
-        { from: 'src/icons', to: 'icons' },
-        { from: 'src/screenshots', to: 'screenshots' },
         { from: 'public', to: 'assets' },
         { from: 'offline.html', to: '' },
       ],
