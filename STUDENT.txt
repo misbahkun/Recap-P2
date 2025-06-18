@@ -1,1 +1,1 @@
-https://github.com/pancakeee6/Recap-P2
+URL_APP=https://storyapp-recap.netlify.app/
