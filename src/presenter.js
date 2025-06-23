@@ -4,6 +4,7 @@ import {
   showLoginForm, showStoryList, showAddStoryForm, showSavedStories, showStoryDetail,
   bindLoginForm, bindStoryListEvents, bindAddStoryForm, bindSavedListEvents
 } from './view.js';
+import { retrySubscription } from './app.js'; // Import retrySubscription
 
 // Track previous route
 let previousRoute = '#/';
@@ -21,6 +22,7 @@ export function renderLogin(container) {
     if (!result.error) {
       saveToken(result.loginResult.token);
       window.location.hash = '#/';
+      await retrySubscription(); // Retry subscription after successful login
     } else {
       setMessage('Login gagal: ' + result.message);
     }
@@ -160,7 +162,6 @@ export async function renderSavedStories(container) {
   // Store previous route
   previousRoute = '#/saved';
 }
-
 
 export function renderLoginOrHome(container) {
   if (getToken()) {

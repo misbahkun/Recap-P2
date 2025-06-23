@@ -8,6 +8,8 @@ import { subscribeNotification } from './model.js';
 const DB_NAME = 'recap-db';
 const STORE_NAME = 'stories';
 
+let subscriptionAttempted = false;
+
 openDB(DB_NAME, 2, {
   upgrade(db) {
     if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -23,6 +25,77 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('hashchange', () => router(container));
 });
 
+async function subscribeToPush(reg) {
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      console.warn('❌ Izin notifikasi ditolak');
+      return false;
+    }
+
+    const vapidPublicKey = 'BCCs2eonMI-6H2ctvFaWg-UYdDv387Vno_bzUzALpB442r2lCnsHmtrx8biyPi_E-1fSGABK_Qs_GlvPoJJqxbk';
+    const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+
+    const subscription = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: convertedVapidKey
+    });
+
+    const failureSubscribeMessage = 'Langganan push notification gagal diaktifkan.';
+    const successSubscribeMessage = 'Langganan push notification berhasil diaktifkan.';
+
+    console.log('✅ Push Notification berhasil disubscribe:', subscription);
+
+    const { endpoint, keys } = subscription.toJSON();
+
+    console.log('Endpoint:', endpoint);
+    console.log('Keys:', keys);
+
+    try {
+      const response = await subscribeNotification({ endpoint, keys });
+
+      console.log(response);
+
+      if (!response.ok) {
+        console.error("subs response:", response);
+        alert(failureSubscribeMessage);
+        await subscription.unsubscribe();
+        return false;
+      }
+
+      alert(successSubscribeMessage);
+      return true;
+    } catch (err) {
+      if (err.message.includes('Token autentikasi tidak ditemukan')) {
+        subscriptionAttempted = true; // Set flag to retry later
+        console.warn('❌ Subscription failed: User not logged in. Will retry after login.');
+        return false;
+      }
+      throw err;
+    }
+  } catch (err) {
+    console.error('❌ Error saat subscribe push:', err);
+    return false;
+  }
+}
+
+export async function retrySubscription() {
+  if (!subscriptionAttempted) return; // Only retry if there was a previous attempt
+  if ('serviceWorker' in navigator && 'PushManager' in window) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) return;
+
+      const success = await subscribeToPush(reg);
+      if (success) {
+        subscriptionAttempted = false; // Reset the flag after successful subscription
+      }
+    } catch (err) {
+      console.error('❌ Error saat mencoba ulang subscribe:', err);
+    }
+  }
+}
+
 if ('serviceWorker' in navigator && 'PushManager' in window) {
   window.addEventListener('load', async () => {
     try {
@@ -30,7 +103,7 @@ if ('serviceWorker' in navigator && 'PushManager' in window) {
 
       console.log('✅ Service Worker terdaftar:', reg);
 
-      // Tunggu sampai service worker aktif
+      // Wait until service worker is active
       if (reg.installing) {
         await new Promise(resolve => {
           reg.installing.addEventListener('statechange', function listener(e) {
@@ -49,46 +122,9 @@ if ('serviceWorker' in navigator && 'PushManager' in window) {
         });
       }
 
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        const vapidPublicKey = 'BCCs2eonMI-6H2ctvFaWg-UYdDv387Vno_bzUzALpB442r2lCnsHmtrx8biyPi_E-1fSGABK_Qs_GlvPoJJqxbk';
-        const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-
-        const subscription = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: convertedVapidKey
-        });
-
-        const failureSubscribeMessage = 'Langganan push notification gagal diaktifkan.';
-        const successSubscribeMessage = 'Langganan push notification berhasil diaktifkan.';
-
-        console.log('✅ Push Notification berhasil disubscribe:', subscription);
-
-        const { endpoint, keys } = subscription.toJSON();
-
-        console.log('Endpoint:', endpoint);
-        console.log('Keys:', keys);
-
-        const response = await subscribeNotification({ endpoint, keys });
-
-        console.log(response);
-
-        if (!response.ok) {
-          console.error("subs response:", response);
-          alert(failureSubscribeMessage);
-
-          await subscription.unsubscribe();
-
-          return
-        }
-
-        alert(successSubscribeMessage);
-
-      } else {
-        console.warn('❌ Izin notifikasi ditolak');
-      }
+      await subscribeToPush(reg);
     } catch (err) {
-      console.error('❌ Error saat mendaftarkan Service Worker atau Push:', err);
+      console.error('❌ Error saat mendaftarkan Service Worker:', err);
     }
   });
 }
