@@ -1,18 +1,18 @@
-// src/app.js
 import { router } from './routes.js';
 import './style.css';
 import { openDB } from 'idb';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { subscribeNotification } from './model.js';
 
 const DB_NAME = 'recap-db';
-const STORE_NAME = 'stories'; // Ganti dari 'movies' ke 'stories'
+const STORE_NAME = 'stories';
 
 openDB(DB_NAME, 2, {
   upgrade(db) {
     if (!db.objectStoreNames.contains(STORE_NAME)) {
       db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      console.log;
+      console.log('Object store created');
     }
   }
 });
@@ -54,12 +54,36 @@ if ('serviceWorker' in navigator && 'PushManager' in window) {
         const vapidPublicKey = 'BCCs2eonMI-6H2ctvFaWg-UYdDv387Vno_bzUzALpB442r2lCnsHmtrx8biyPi_E-1fSGABK_Qs_GlvPoJJqxbk';
         const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
 
-        await reg.pushManager.subscribe({
+        const subscription = await reg.pushManager.subscribe({
           userVisibleOnly: true,
           applicationServerKey: convertedVapidKey
         });
 
-        console.log('✅ Push Notification berhasil disubscribe');
+        const failureSubscribeMessage = 'Langganan push notification gagal diaktifkan.';
+        const successSubscribeMessage = 'Langganan push notification berhasil diaktifkan.';
+
+        console.log('✅ Push Notification berhasil disubscribe:', subscription);
+
+        const { endpoint, keys } = subscription.toJSON();
+
+        console.log('Endpoint:', endpoint);
+        console.log('Keys:', keys);
+
+        const response = await subscribeNotification({ endpoint, keys });
+
+        console.log(response);
+
+        if (!response.ok) {
+          console.error("subs response:", response);
+          alert(failureSubscribeMessage);
+
+          await subscription.unsubscribe();
+
+          return
+        }
+
+        alert(successSubscribeMessage);
+
       } else {
         console.warn('❌ Izin notifikasi ditolak');
       }

@@ -148,8 +148,8 @@ export async function renderSavedStories(container) {
     onHome: () => window.location.hash = '#/',
     onAdd: () => window.location.hash = '#/add',
     onSaved: () => window.location.hash = '#/saved',
-    onLogout: () => {
-      clearToken();
+    onLogout: async () => {
+      await clearToken();
       renderLogin(container);
     },
     onDelete: async (id) => {
